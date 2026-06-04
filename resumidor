@@ -1,0 +1,38 @@
+import streamlit as st
+
+# Configuración estética de la página web
+st.set_page_config(page_title="RESUMINOR SAM", page_icon="📝")
+
+st.title("📝 RESUMINOR SAM")
+st.write("Herramienta inteligente de Domingo para resumir artículos gigantes en párrafos fluidos.")
+
+# Caja de texto interactiva para que la gente pegue su texto
+texto_usuario = st.text_area("Pega tu artículo o texto aquí:", height=250)
+
+if st.button("Generar Resumen"):
+    if len(texto_usuario.strip()) < 50:
+        st.error("❌ El texto es demasiado corto. Introduce un texto más largo para poder resumirlo.")
+    else:
+        st.write("🔍 Analizando el texto y uniendo ideas clave de forma fluida...")
+        
+        # Algoritmo local de frecuencia para crear un párrafo continuo
+        oraciones = [o.strip() for o in texto_usuario.replace("\n", " ").split(".") if len(o.strip()) > 15]
+        palabras_comunes = ["el", "la", "los", "las", "un", "una", "de", "en", "que", "y", "a", "para", "con", "por", "su", "sus"]
+        puntuacion_oraciones = []
+        
+        for oracion in oraciones:
+            puntos = 0
+            palabras = oracion.lower().split()
+            for p in palabras:
+                if p not in palabras_comunes and len(p) > 3:
+                    puntos += 1
+            puntuacion_oraciones.append((puntos, oracion))
+        
+        mejores_oraciones = sorted(puntuacion_oraciones, key=lambda x: x[0], reverse=True)[:3]
+        oraciones_resumen = [o[1] for o in puntuacion_oraciones if o in mejores_oraciones]
+        parrafo_resumen = " ".join(oraciones_resumen) + "."
+        
+        # Mostrar el resultado final
+        st.success("✨ ¡Resumen completado con éxito!")
+        st.subheader("Tu Resumen:")
+        st.info(parrafo_resumen)
